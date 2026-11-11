@@ -401,6 +401,14 @@ app.get('/.well-known/glama.json', (c) =>
   c.json({ $schema: 'https://glama.ai/mcp/schemas/connector.json', claim: 'glama_claim_Rppv5IEIAyQnuk1MwCtb6WqLN5cK-oUU' }, 200, { 'cache-control': CACHE_LONG, 'access-control-allow-origin': '*' }),
 );
 
+// Verificación del sitio en Bing Webmaster Tools.
+app.get('/BingSiteAuth.xml', (c) =>
+  c.body('<?xml version="1.0"?>\n<users>\n\t<user>C1844CF65C18621669F54EACCCCE4E80</user>\n</users>\n', 200, {
+    'content-type': 'application/xml; charset=utf-8',
+    'cache-control': CACHE_LONG,
+  }),
+);
+
 app.get('/openapi.json', (c) => {
   c.header('cache-control', CACHE_LONG);
   return c.json(openapi());
