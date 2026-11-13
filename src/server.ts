@@ -401,6 +401,11 @@ app.get('/.well-known/glama.json', (c) =>
   c.json({ $schema: 'https://glama.ai/mcp/schemas/connector.json', claim: 'glama_claim_Rppv5IEIAyQnuk1MwCtb6WqLN5cK-oUU' }, 200, { 'cache-control': CACHE_LONG, 'access-control-allow-origin': '*' }),
 );
 
+// Reclamo del listado en mcptry.com.
+app.get('/.well-known/mcptry-verify.txt', (c) =>
+  c.text('mcptry-verify=zEqTx9UFlFw_zj7kk7Gu47i31aFA6Tca\n', 200, { 'cache-control': 'public, max-age=300' }),
+);
+
 // Verificación del sitio en Bing Webmaster Tools.
 app.get('/BingSiteAuth.xml', (c) =>
   c.body('<?xml version="1.0"?>\n<users>\n\t<user>C1844CF65C18621669F54EACCCCE4E80</user>\n</users>\n', 200, {
