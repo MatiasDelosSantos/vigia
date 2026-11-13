@@ -1,5 +1,7 @@
 # Vigia — what breaks when you upgrade, before your agent writes the code
 
+[![mcptry](https://mcptry.com/badge/cloud.coredls.vigia/vigia)](https://mcptry.com/servers/cloud.coredls.vigia/vigia)
+
 **Vigia** is a free, open data service (REST API + MCP server) that gives AI coding agents and developers **verified, dated facts about the state of npm, PyPI and Rust (crates.io) packages** — the things language models get wrong because their training data is out of date.
 
 🌐 **https://vigia.coredls.cloud** · MCP: `https://vigia.coredls.cloud/mcp` · Registry: `cloud.coredls.vigia/vigia`
