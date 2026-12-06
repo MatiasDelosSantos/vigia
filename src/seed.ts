@@ -17,7 +17,9 @@ async function insertPackages(eco: Ecosystem, names: string[]): Promise<number> 
      SELECT 'package', $1, n, $1 || ':' || n, rk, 'seed', iv, now() + (rk * interval '50 milliseconds')
      FROM unnest($2::text[], $3::int[], $4::int[]) AS t(n, rk, iv)
      ON CONFLICT (key) DO UPDATE SET popularity_rank = EXCLUDED.popularity_rank, check_interval_s = EXCLUDED.check_interval_s,
-       origin = CASE WHEN entity.origin = 'demand' THEN 'seed' ELSE entity.origin END, tracked = true`,
+       origin = CASE WHEN entity.origin = 'demand' THEN 'seed' ELSE entity.origin END, tracked = true
+     WHERE (entity.popularity_rank, entity.check_interval_s, entity.origin, entity.tracked)
+       IS DISTINCT FROM (EXCLUDED.popularity_rank, EXCLUDED.check_interval_s, 'seed', true)`,
     [eco, rows.map((r) => r.name), rows.map((r) => r.rank), rows.map((r) => intervalFor(eco, r.rank, 'seed'))],
   );
   return r.rowCount ?? 0;

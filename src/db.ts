@@ -4,7 +4,8 @@ import { config } from './config.js';
 // Los bigint de Postgres (ids, seq) llegan como string; los convertimos a number (caben en 2^53).
 pg.types.setTypeParser(20, (v) => Number(v));
 
-export const pool = new pg.Pool({ connectionString: config.databaseUrl, max: 10 });
+// Conexiones persistentes: con el cierre por inactividad por defecto (10 s) se abrían y cerraban todo el tiempo.
+export const pool = new pg.Pool({ connectionString: config.databaseUrl, max: 10, idleTimeoutMillis: 0, keepAlive: true });
 
 export type Queryable = Pick<pg.Pool, 'query'> | pg.PoolClient;
 

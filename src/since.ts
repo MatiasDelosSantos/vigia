@@ -78,17 +78,26 @@ export interface NewMajorRow extends NewMajor {
   upgrade_guide: string | null;
 }
 
+/** Versiones estables de los paquetes más populares. No depende de la fecha de corte: una sola lectura por hora y ecosistema. */
+function topVersions(eco: Ecosystem) {
+  return cached(`topversions|${eco}`, 3600_000, async () =>
+    (
+      await pool.query<{ name: string; rank: number; version: string; published_at: Date }>(
+        `SELECT e.name, e.popularity_rank AS rank, v.version, v.published_at
+         FROM entity e JOIN package_version v ON v.entity_id = e.id
+         WHERE e.type = 'package' AND e.ecosystem = $1 AND e.tracked AND e.popularity_rank <= $2
+           AND NOT v.prerelease AND NOT v.withdrawn AND v.published_at IS NOT NULL`,
+        [eco, TOP_PER_ECOSYSTEM[eco] ?? 200],
+      )
+    ).rows,
+  );
+}
+
 async function newMajorsFor(eco: Ecosystem, cutoff: Date): Promise<Array<Omit<NewMajorRow, 'upgrade_guide'>>> {
   return cached(`majors|${eco}|${isoDay(cutoff)}`, 3600_000, async () => {
-    const r = await pool.query<{ name: string; rank: number; version: string; published_at: Date }>(
-      `SELECT e.name, e.popularity_rank AS rank, v.version, v.published_at
-       FROM entity e JOIN package_version v ON v.entity_id = e.id
-       WHERE e.type = 'package' AND e.ecosystem = $1 AND e.tracked AND e.popularity_rank <= $2
-         AND NOT v.prerelease AND NOT v.withdrawn AND v.published_at IS NOT NULL`,
-      [eco, TOP_PER_ECOSYSTEM[eco] ?? 200],
-    );
+    const rows = await topVersions(eco);
     const byName = new Map<string, { rank: number; versions: VersionPoint[] }>();
-    for (const row of r.rows) {
+    for (const row of rows) {
       const e = byName.get(row.name) ?? { rank: row.rank, versions: [] };
       e.versions.push({ version: row.version, published_at: row.published_at });
       byName.set(row.name, e);

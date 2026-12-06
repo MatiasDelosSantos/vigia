@@ -29,11 +29,11 @@ export async function refreshEntity(db: Queryable, entity: EntityRow): Promise<I
 
 /** Cada cuánto revisar un paquete según su popularidad (los feeds tienen su propio intervalo). */
 export function intervalFor(ecosystem: string, rank: number | null, origin: string): number {
-  if (ecosystem === 'eol') return 12 * 3600;
-  if (origin === 'demand' || rank === null) return 6 * 3600;
-  // crates.io: 1 request/segundo para todo el ecosistema; con 3.000 crates, una revisión cada 12 h cabe de sobra.
-  if (ecosystem === 'crates' || ecosystem === 'packagist') return rank <= 300 ? 3600 : 12 * 3600;
-  if (ecosystem === 'npm') return rank <= 500 ? 15 * 60 : rank <= 2000 ? 30 * 60 : 2 * 3600;
+  // El VPS es compartido: cada revisión cuesta escrituras en la base, así que la frecuencia baja con la popularidad.
+  if (ecosystem === 'eol') return 24 * 3600;
+  if (origin === 'demand' || rank === null) return 12 * 3600;
+  if (ecosystem === 'crates' || ecosystem === 'packagist') return rank <= 300 ? 6 * 3600 : 24 * 3600;
+  if (ecosystem === 'npm') return rank <= 500 ? 3600 : rank <= 2000 ? 3 * 3600 : 12 * 3600;
   // PyPI: el feed RSS adelanta la revisión cuando hay una release nueva, así que el sondeo base puede ser lento.
-  return rank <= 1000 ? 3600 : 6 * 3600;
+  return rank <= 1000 ? 6 * 3600 : 24 * 3600;
 }

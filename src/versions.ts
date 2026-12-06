@@ -48,7 +48,14 @@ export async function upsertVersions(db: Queryable, entityId: number, rows: Vers
          engines = COALESCE(EXCLUDED.engines, package_version.engines),
          peer = COALESCE(EXCLUDED.peer, package_version.peer),
          requires_python = COALESCE(EXCLUDED.requires_python, package_version.requires_python),
-         deprecated_msg = COALESCE(EXCLUDED.deprecated_msg, package_version.deprecated_msg)`,
+         deprecated_msg = COALESCE(EXCLUDED.deprecated_msg, package_version.deprecated_msg)
+       -- Casi todas las versiones llegan iguales en cada revisión: sin este filtro se reescribían millones de filas por día.
+       WHERE (package_version.published_at, package_version.prerelease, package_version.withdrawn, package_version.engines,
+              package_version.peer, package_version.requires_python, package_version.deprecated_msg)
+         IS DISTINCT FROM
+             (COALESCE(EXCLUDED.published_at, package_version.published_at), EXCLUDED.prerelease, EXCLUDED.withdrawn,
+              COALESCE(EXCLUDED.engines, package_version.engines), COALESCE(EXCLUDED.peer, package_version.peer),
+              COALESCE(EXCLUDED.requires_python, package_version.requires_python), COALESCE(EXCLUDED.deprecated_msg, package_version.deprecated_msg))`,
       [
         entityId,
         part.map((r) => r.version),

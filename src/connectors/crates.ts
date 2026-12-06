@@ -87,7 +87,7 @@ export async function ingestCrates(db: Queryable, entity: EntityRow): Promise<In
       release_count: versions.length,
       downloads: typeof crate.downloads === 'number' ? crate.downloads : null,
     };
-    await c.query(`UPDATE entity SET attrs = $2 WHERE id = $1`, [entity.id, attrs]);
+    await c.query(`UPDATE entity SET attrs = $2 WHERE id = $1 AND attrs IS DISTINCT FROM $2::jsonb`, [entity.id, attrs]);
     return any;
   });
   return { found: true, changed };

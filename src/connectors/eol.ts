@@ -74,7 +74,7 @@ export async function ingestEol(db: Queryable, entity: EntityRow): Promise<Inges
       release_policy: text(r.links?.releasePolicy, 300),
       product_page: text(r.links?.html, 300),
     };
-    await c.query(`UPDATE entity SET attrs = $2 WHERE id = $1`, [entity.id, attrs]);
+    await c.query(`UPDATE entity SET attrs = $2 WHERE id = $1 AND attrs IS DISTINCT FROM $2::jsonb`, [entity.id, attrs]);
     return any;
   });
   return { found: true, changed };

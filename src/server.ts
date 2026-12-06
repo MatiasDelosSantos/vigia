@@ -565,7 +565,18 @@ app.get('/sitemap.xml', (c) => {
   });
 });
 
+// Los sitemaps los piden bots a cada rato y cada uno recorre toda la tabla de entidades: se arman una vez por hora.
+const sitemapCache = new Map<string, { at: number; xml: string }>();
+async function cachedSitemap(key: string, build: () => Promise<string>): Promise<string> {
+  const hit = sitemapCache.get(key);
+  if (hit && Date.now() - hit.at < 3600_000) return hit.xml;
+  const xml = await build();
+  sitemapCache.set(key, { at: Date.now(), xml });
+  return xml;
+}
+
 app.get('/sitemaps/eol.xml', async (c) => {
+  const xml = await cachedSitemap('eol', async () => {
   const products = await listProducts();
   const urls: string[] = ['/eol', '/context', '/since', ...sinceMonths().map((m) => `/since/${m}`)];
   for (const p of products) {
@@ -575,7 +586,9 @@ app.get('/sitemaps/eol.xml', async (c) => {
     for (const cy of (await productView(e)).data.cycles) urls.push(`/eol/${p.product}/${cy.cycle}`);
   }
   const body = urls.map((p) => `<url><loc>${esc(config.publicUrl + p)}</loc></url>`).join('');
-  return c.body(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${body}</urlset>`, 200, {
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${body}</urlset>`;
+  });
+  return c.body(xml, 200, {
     'content-type': 'application/xml; charset=utf-8',
     'cache-control': 'public, max-age=3600',
   });
@@ -585,6 +598,7 @@ app.get('/sitemaps/:file', async (c) => {
   const code = c.req.param('file').replace(/\.xml$/, '');
   const L = LOCALES.find((x) => x.code === code);
   if (!L) return c.notFound();
+  const xml = await cachedSitemap(L.code, async () => {
   // Sólo paquetes ya verificados (páginas con datos reales). Indexación por etapas: el inglés lleva todo;
   // cada traducción, sólo los paquetes más populares hasta que el dominio gane confianza (SITEMAP_LOCALIZED_TOP).
   const localizedTop = Number(process.env.SITEMAP_LOCALIZED_TOP ?? 300);
@@ -613,7 +627,9 @@ app.get('/sitemaps/:file', async (c) => {
     : ['/', '/check', '/upgrade', '/docs', '/models', ...browsePaths.filter((p) => !p.includes('?page='))])
     .map((p) => `<url><loc>${esc(localeUrl(L, p))}</loc></url>`)
     .concat(r.rows.map((x) => `<url><loc>${esc(localeUrl(L, `/${x.ecosystem}/${x.name}`))}</loc><lastmod>${x.lm.toISOString()}</lastmod></url>`));
-  return c.body(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.join('')}</urlset>`, 200, {
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.join('')}</urlset>`;
+  });
+  return c.body(xml, 200, {
     'content-type': 'application/xml; charset=utf-8',
     'cache-control': 'public, max-age=3600',
   });

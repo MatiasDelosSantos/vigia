@@ -202,7 +202,7 @@ export async function ingestNpm(db: Queryable, entity: EntityRow): Promise<Inges
           }
         : {}),
     };
-    await c.query(`UPDATE entity SET attrs = $2 WHERE id = $1`, [entity.id, attrs]);
+    await c.query(`UPDATE entity SET attrs = $2 WHERE id = $1 AND attrs IS DISTINCT FROM $2::jsonb`, [entity.id, attrs]);
     return any;
   });
   return { found: true, changed };

@@ -225,7 +225,18 @@ export async function factByHash(hash: string) {
   return r.rows[0] ?? null;
 }
 
-export async function stats() {
+// Una docena de conteos sobre toda la tabla: /status y /v1/stats los piden bots, así que se recalculan como mucho una vez por minuto.
+let statsCache: { at: number; value: Promise<any> } | null = null;
+export function stats() {
+  if (!statsCache || Date.now() - statsCache.at > 60_000) {
+    const value = computeStats();
+    statsCache = { at: Date.now(), value };
+    value.catch(() => (statsCache = null));
+  }
+  return statsCache.value;
+}
+
+async function computeStats() {
   const r = await pool.query(`
     SELECT
       (SELECT count(*) FROM entity WHERE type = 'package' AND ecosystem = 'npm' AND tracked) AS npm_tracked,
@@ -348,6 +359,20 @@ export async function relatedPackages(entity: EntityRow, peerNames: string[], li
   return [...peers.rows, ...near.rows].filter((x) => (seen.has(x.name) ? false : (seen.add(x.name), true))).slice(0, limit + 4);
 }
 
+// El total por ecosistema cambia poco y contarlo recorría la tabla en cada página del listado.
+const browseTotals = new Map<string, { at: number; n: number }>();
+async function browseTotal(eco: Ecosystem): Promise<number> {
+  const hit = browseTotals.get(eco);
+  if (hit && Date.now() - hit.at < 600_000) return hit.n;
+  const r = await pool.query<{ n: number }>(
+    `SELECT count(*)::int AS n FROM entity WHERE type = 'package' AND tracked AND ecosystem = $1 AND last_checked_at IS NOT NULL`,
+    [eco],
+  );
+  const n = r.rows[0]?.n ?? 0;
+  browseTotals.set(eco, { at: Date.now(), n });
+  return n;
+}
+
 /** Listado para páginas índice (orden por popularidad). */
 export async function browse(eco: Ecosystem, offset: number, limit: number) {
   const r = await pool.query<{ id: number; name: string; popularity_rank: number | null }>(
@@ -355,10 +380,7 @@ export async function browse(eco: Ecosystem, offset: number, limit: number) {
      ORDER BY popularity_rank NULLS LAST, name OFFSET $2 LIMIT $3`,
     [eco, offset, limit],
   );
-  const total = await pool.query<{ n: number }>(
-    `SELECT count(*)::int AS n FROM entity WHERE type = 'package' AND tracked AND ecosystem = $1 AND last_checked_at IS NOT NULL`,
-    [eco],
-  );
+  const total = await browseTotal(eco);
   const ids = r.rows.map((x) => x.id);
   const facts = ids.length
     ? await pool.query<{ entity_id: number; predicate: string; value: any }>(
@@ -369,7 +391,7 @@ export async function browse(eco: Ecosystem, offset: number, limit: number) {
   const byId = new Map<number, Record<string, any>>();
   for (const f of facts.rows) byId.set(f.entity_id, { ...(byId.get(f.entity_id) ?? {}), [f.predicate]: f.value });
   return {
-    total: total.rows[0]?.n ?? 0,
+    total,
     items: r.rows.map((x) => {
       const f = byId.get(x.id) ?? {};
       const status = f.exists === false ? 'not_found_in_registry' : f.yanked?.yanked ? 'yanked' : f.deprecated?.deprecated ? 'deprecated' : 'active';

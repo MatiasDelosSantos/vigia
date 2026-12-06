@@ -140,7 +140,7 @@ export async function ingestPackagist(db: Queryable, entity: EntityRow): Promise
       homepage: typeof latestDoc.homepage === 'string' ? latestDoc.homepage.slice(0, 300) : null,
       release_count: rows.length,
     };
-    await c.query(`UPDATE entity SET attrs = $2 WHERE id = $1`, [entity.id, attrs]);
+    await c.query(`UPDATE entity SET attrs = $2 WHERE id = $1 AND attrs IS DISTINCT FROM $2::jsonb`, [entity.id, attrs]);
     return any;
   });
   return { found: true, changed };

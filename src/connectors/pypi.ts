@@ -78,7 +78,7 @@ export async function ingestPypi(db: Queryable, entity: EntityRow): Promise<Inge
       homepage: info.home_page || info.project_urls?.Homepage || null,
       release_count: d.releases ? Object.keys(d.releases).length : null,
     };
-    await c.query(`UPDATE entity SET attrs = $2 WHERE id = $1`, [entity.id, attrs]);
+    await c.query(`UPDATE entity SET attrs = $2 WHERE id = $1 AND attrs IS DISTINCT FROM $2::jsonb`, [entity.id, attrs]);
     return any;
   });
   return { found: true, changed };
