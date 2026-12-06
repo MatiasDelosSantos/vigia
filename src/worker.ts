@@ -41,7 +41,9 @@ async function processEntity(entity: EntityRow): Promise<void> {
   try {
     const result = await refreshEntity(pool, entity);
     // Un paquete que ya no existe se revisa una vez por día, por si se republica.
-    const interval = result.found ? entity.check_interval_s : Math.max(entity.check_interval_s, 24 * 3600);
+    const base = result.found ? entity.check_interval_s : Math.max(entity.check_interval_s, 24 * 3600);
+    // ±10 % al azar: sin esto, los paquetes que entraron juntos vencen juntos y la carga llega en picos.
+    const interval = Math.round(base * (0.9 + Math.random() * 0.2));
     await pool.query(
       `UPDATE entity SET last_checked_at = now(), next_check_at = now() + make_interval(secs => $2), error_count = 0, last_error = NULL WHERE id = $1`,
       [entity.id, interval],

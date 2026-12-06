@@ -225,10 +225,10 @@ export async function factByHash(hash: string) {
   return r.rows[0] ?? null;
 }
 
-// Una docena de conteos sobre toda la tabla: /status y /v1/stats los piden bots, así que se recalculan como mucho una vez por minuto.
+// Una docena de conteos sobre toda la tabla: /status y /v1/stats los piden bots, así que se recalculan como mucho cada 15 minutos (cada cálculo lee ~90 MB).
 let statsCache: { at: number; value: Promise<any> } | null = null;
 export function stats() {
-  if (!statsCache || Date.now() - statsCache.at > 60_000) {
+  if (!statsCache || Date.now() - statsCache.at > 15 * 60_000) {
     const value = computeStats();
     statsCache = { at: Date.now(), value };
     value.catch(() => (statsCache = null));
