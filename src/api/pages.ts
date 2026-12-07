@@ -97,11 +97,17 @@ ${og}<meta name="twitter:card" content="summary"><meta name="twitter:title" cont
 ${ldGraph ? `<script type="application/ld+json">${jsonLd(ldGraph)}</script>` : ''}
 <style>${CSS}</style></head><body><main>
 <header class="top"><a class="brand" href="${home}">Vigia</a><nav><a href="${L.prefix}/check"><strong>${esc(t(L, 'nav.check'))}</strong></a><a href="${L.prefix}/upgrade">${esc(t(L, 'nav.upgrades'))}</a><a href="${L.prefix}/npm">npm</a><a href="${L.prefix}/pypi">PyPI</a><a href="${L.prefix}/crates">crates</a><a href="${L.prefix}/packagist">PHP</a><a href="${L.prefix}/docs">${esc(t(L, 'nav.docs'))}</a><a href="${L.prefix}/changes">${esc(t(L, 'nav.changes'))}</a><a href="${L.prefix}/models">${esc(t(L, 'nav.models'))}</a><a href="/eol">EOL</a><a href="/openapi.json">${esc(t(L, 'nav.api'))}</a></nav></header>
-${opts.body}
+${AD_SLOT}${opts.body}
 <footer>${esc(t(L, 'footer.text'))} <a href="${L.prefix}/status">${esc(t(L, 'nav.status'))}</a> · <a href="/terms">${esc(t(L, 'footer.terms'))}</a> · <a href="/privacy">${esc(t(L, 'footer.privacy'))}</a> · <a href="/llms.txt">llms.txt</a> · <a href="/v1/stats">${esc(t(L, 'footer.stats'))}</a>
 <nav class="langs" aria-label="${esc(t(L, 'footer.languages'))}">${langLinks}</nav></footer>
-</main>${CTA_SCRIPT}</body></html>`;
+</main>${CTA_SCRIPT}${AD_SCRIPT}</body></html>`;
 }
+
+// Anuncio de EthicalAds (texto, sin cookies ni rastreo): sólo si hay identificador de publicador configurado.
+const AD_SLOT = config.ethicalAdsPublisher
+  ? `<div class="ea-slot" data-ea-publisher="${esc(config.ethicalAdsPublisher)}" data-ea-type="text"></div>\n`
+  : '';
+const AD_SCRIPT = config.ethicalAdsPublisher ? `<script async src="https://media.ethicalads.io/media/client/ethicalads.min.js"></script>` : '';
 
 /**
  * Prueba A/B del contenido del llamado a la acción en las páginas de paquetes (en inglés). La variante depende sólo de la

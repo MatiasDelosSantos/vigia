@@ -18,4 +18,6 @@ export const config = {
   indexNowKey: /^[a-f0-9]{32}$/.test(env.INDEXNOW_KEY ?? '') ? env.INDEXNOW_KEY! : '',
   /** Máximo de paquetes desconocidos a resolver en vivo por request de /v1/check. */
   liveResolveLimit: Number(env.LIVE_RESOLVE_LIMIT ?? 40),
+  /** Identificador de publicador de EthicalAds (anuncios sin cookies ni rastreo). Vacío = sin anuncios. */
+  ethicalAdsPublisher: /^[a-z0-9][a-z0-9-]{1,60}$/i.test(env.ETHICALADS_PUBLISHER ?? '') ? env.ETHICALADS_PUBLISHER! : '',
 };
