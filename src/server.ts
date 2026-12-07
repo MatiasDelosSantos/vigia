@@ -51,7 +51,16 @@ const SKILL_MD = (() => {
   }
 })();
 
+// Rastreadores que recorren las ~700.000 páginas sin devolver visitas, citas ni uso: eran un tercio de la carga.
+// Buscadores y agentes de IA que citan o consultan en vivo (Google, Bing, GPTBot, OAI-SearchBot, Perplexity, Claude, Exa) siguen abiertos.
+const BLOCKED_CRAWLERS = ['meta-externalagent', 'ElevenlabsCrawler', 'TokenFoundryBot', 'AwarioBot', 'SERankingBacklinksBot', 'SentinelOracle'];
+const BLOCKED_UA = new RegExp(BLOCKED_CRAWLERS.join('|'), 'i');
+const ROBOTS_BLOCKED = BLOCKED_CRAWLERS.map((b) => `User-agent: ${b}\nDisallow: /\n\n`).join('');
+
 app.use('*', async (c, next) => {
+  if (c.req.path !== '/robots.txt' && BLOCKED_UA.test(c.req.header('user-agent') ?? '')) {
+    return c.text('Crawling is not allowed for this agent. See /robots.txt\n', 403, { 'cache-control': 'public, max-age=86400' });
+  }
   const t0 = performance.now();
   await next();
   c.header('x-content-type-options', 'nosniff');
@@ -550,7 +559,7 @@ app.get('/privacy', (c) => c.html(legalHtml('privacy'), 200, { 'cache-control': 
 app.get('/robots.txt', (c) =>
   c.text(
     // Abierto a buscadores y agentes, incluidos los crawlers de IA: queremos ser la fuente citada.
-    `User-agent: *\nAllow: /\nDisallow: /mcp\nDisallow: /admin\nDisallow: /_cta\n\nSitemap: ${config.publicUrl}/sitemap.xml\n`,
+    `${ROBOTS_BLOCKED}User-agent: *\nAllow: /\nDisallow: /mcp\nDisallow: /admin\nDisallow: /_cta\n\nSitemap: ${config.publicUrl}/sitemap.xml\n`,
     200,
     { 'cache-control': CACHE_LONG },
   ),
