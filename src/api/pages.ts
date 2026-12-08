@@ -105,7 +105,7 @@ ${AD_SLOT}${opts.body}
 
 // Anuncio de EthicalAds (texto, sin cookies ni rastreo): sólo si hay identificador de publicador configurado.
 const AD_SLOT = config.ethicalAdsPublisher
-  ? `<div class="ea-slot" data-ea-publisher="${esc(config.ethicalAdsPublisher)}" data-ea-type="text"></div>\n`
+  ? `<div class="adaptive bordered" id="page-top" style="margin:0 0 1rem" data-ea-publisher="${esc(config.ethicalAdsPublisher)}" data-ea-type="text"></div>\n`
   : '';
 const AD_SCRIPT = config.ethicalAdsPublisher ? `<script async src="https://media.ethicalads.io/media/client/ethicalads.min.js"></script>` : '';
 
@@ -619,7 +619,12 @@ export function legalHtml(kind: 'terms' | 'privacy'): string {
 </ul>`
       : `<h1>Privacy</h1>
 <ul>
-<li><strong>No accounts, cookies or trackers.</strong> Pages do not set cookies and load no third-party scripts.</li>
+${
+          config.ethicalAdsPublisher
+            ? `<li><strong>No accounts, cookies or trackers.</strong> Pages do not set cookies.</li>
+<li><strong>Advertising.</strong> Pages show one ad served by <a href="https://www.ethicalads.io/privacy-policy/" rel="noopener">EthicalAds</a>, the only third-party script we load. Ads are chosen from the content of the page, not from a profile of you: EthicalAds sets no cookies and does not track you across sites. To serve the ad your browser contacts EthicalAds, which sees your IP address and user agent as any web server does.</li>`
+            : `<li><strong>No accounts, cookies or trackers.</strong> Pages do not set cookies and load no third-party scripts.</li>`
+        }
 <li><strong>Request logs.</strong> Like any web server, we record technical request data (time, path, status, response time, user agent and IP address) to operate, secure and measure the service. Logs are rotated automatically and kept only for a limited time.</li>
 <li><strong>Manifests you send to /v1/check</strong> are processed in memory and not stored. We only keep aggregate counts.</li>
 <li><strong>Package lookups</strong> may be counted (package name and time, without IP) to decide which packages to track.</li>
