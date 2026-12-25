@@ -559,7 +559,7 @@ app.get('/privacy', (c) => c.html(legalHtml('privacy'), 200, { 'cache-control': 
 app.get('/robots.txt', (c) =>
   c.text(
     // Abierto a buscadores y agentes, incluidos los crawlers de IA: queremos ser la fuente citada.
-    `${ROBOTS_BLOCKED}User-agent: *\nAllow: /\nDisallow: /mcp\nDisallow: /admin\nDisallow: /_cta\n\nSitemap: ${config.publicUrl}/sitemap.xml\n`,
+    `${ROBOTS_BLOCKED}User-agent: *\nAllow: /\nDisallow: /mcp\nDisallow: /admin\nDisallow: /_cta\nDisallow: /badge/\n\nSitemap: ${config.publicUrl}/sitemap.xml\n`,
     200,
     { 'cache-control': CACHE_LONG },
   ),
