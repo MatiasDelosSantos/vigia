@@ -1,6 +1,8 @@
 # Vigia — what breaks when you upgrade, before your agent writes the code
 
 [![mcptry](https://mcptry.com/badge/cloud.coredls.vigia/vigia)](https://mcptry.com/servers/cloud.coredls.vigia/vigia) [![MatiasDelosSantos/vigia MCP server](https://glama.ai/mcp/servers/MatiasDelosSantos/vigia/badges/score.svg)](https://glama.ai/mcp/servers/MatiasDelosSantos/vigia)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-matiasdelossantos-vigia-b23ad4bd/badge.svg)](https://www.tensorblock.co/mcp/servers/github-matiasdelossantos-vigia-b23ad4bd)
+
 
 **Vigia** is a free, open data service (REST API + MCP server) that gives AI coding agents and developers **verified, dated facts about the state of npm, PyPI and Rust (crates.io) packages** — the things language models get wrong because their training data is out of date.
 
