@@ -1,6 +1,6 @@
 # Vigia — what breaks when you upgrade, before your agent writes the code
 
-[![mcptry](https://mcptry.com/badge/cloud.coredls.vigia/vigia)](https://mcptry.com/servers/cloud.coredls.vigia/vigia)
+[![mcptry](https://mcptry.com/badge/cloud.coredls.vigia/vigia)](https://mcptry.com/servers/cloud.coredls.vigia/vigia) [![MatiasDelosSantos/vigia MCP server](https://glama.ai/mcp/servers/MatiasDelosSantos/vigia/badges/score.svg)](https://glama.ai/mcp/servers/MatiasDelosSantos/vigia)
 
 **Vigia** is a free, open data service (REST API + MCP server) that gives AI coding agents and developers **verified, dated facts about the state of npm, PyPI and Rust (crates.io) packages** — the things language models get wrong because their training data is out of date.
 
@@ -104,12 +104,12 @@ Stack: TypeScript, Node 22, Hono, PostgreSQL 17, MCP SDK, Docker.
 ```bash
 cp .env.example .env          # set POSTGRES_PASSWORD and PUBLIC_URL
 docker compose up -d          # vigia-db, vigia-api (:3005), vigia-worker
-npm install && npm test       # 70 unit tests
+npm install && npm test       # unit tests
 ```
 
 ## Data license & privacy
 
-Vigia's compiled data is **CC-BY-4.0** (attribute "Vigia"); upstream data keeps each source's terms. Manifests sent to `/v1/check` are not stored; no cookies or trackers. See [terms](https://vigia.coredls.cloud/terms) and [privacy](https://vigia.coredls.cloud/privacy).
+Vigia's compiled data is **CC-BY-4.0** (attribute "Vigia"); upstream data keeps each source's terms. Manifests sent to `/v1/check` are not stored; no cookies. The web pages show one text ad from EthicalAds (no tracking). See [terms](https://vigia.coredls.cloud/terms) and [privacy](https://vigia.coredls.cloud/privacy).
 
 ## License
 
